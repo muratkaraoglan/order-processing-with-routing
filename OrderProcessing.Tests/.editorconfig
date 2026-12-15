@@ -1,0 +1,9 @@
+# Overrides for the test harness (merged with repo-root .editorconfig).
+[*.cs]
+dotnet_diagnostic.CA2100.severity = none
+dotnet_diagnostic.CA1812.severity = none
+dotnet_diagnostic.CA1031.severity = none
+dotnet_diagnostic.CA2000.severity = none
+dotnet_diagnostic.CA1515.severity = none
+dotnet_diagnostic.CA1062.severity = none
+dotnet_diagnostic.CA1707.severity = none

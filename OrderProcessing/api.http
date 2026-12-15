@@ -1,0 +1,121 @@
+### Order Processing — Routing
+### Base URL: http://localhost:5000
+### Start: dotnet run --project OrderProcessing
+### Open in Rider (HTTP Client) or VS Code / Visual Studio (REST Client extension)
+###
+### Tip: run createOrderV1 first, then use {{orderId}} below (fallback: first order is typically 1).
+
+@baseUrl = http://localhost:5000
+@orderId = 1
+
+### ============================================================================
+### DI Endpoints (assignment 1 baseline — should work on the routing stub)
+### ============================================================================
+
+### POST /orders — create order
+### Expected: 200, id (typically 1), createdAt, total 54 (quantity 6 → discount)
+# @name createOrder
+POST {{baseUrl}}/orders?productId=A1&quantity=6&unitPrice=10
+
+### GET /orders — all orders
+GET {{baseUrl}}/orders
+
+### GET /di-demo — lifetimes (run twice; scoped.instanceId must CHANGE)
+GET {{baseUrl}}/di-demo
+
+### GET /di-demo — second call
+GET {{baseUrl}}/di-demo
+
+### GET /factory-demo — standard (discount) → total 54
+GET {{baseUrl}}/factory-demo?price=10&quantity=6&serviceType=standard
+
+### GET /factory-demo — simple (no discount) → total 60
+GET {{baseUrl}}/factory-demo?price=10&quantity=6&serviceType=simple
+
+### ============================================================================
+### Routing Endpoints (this assignment — 404 until implemented)
+### ============================================================================
+
+### POST /api/v1/orders — create via route group
+### Expected: 200, persisted id starting at 1; note the id for GET by id below
+# @name createOrderV1
+POST {{baseUrl}}/api/v1/orders?productId=V1&quantity=5&unitPrice=10
+
+###
+### After createOrderV1: set @orderId from the response body "id" (Rider: response handler /
+### REST Client: @orderId = {{createOrderV1.response.body.id}}). Default @orderId = 1 works
+### if this is the first saved order in a fresh process.
+###
+
+### GET /api/v1/orders — all v1 orders
+GET {{baseUrl}}/api/v1/orders
+
+### GET /api/v1/orders/{orderId} — by persisted Id (not list index)
+### Expected: 200 + matching order; unknown id → 404 (after Error Handling: Problem Details JSON)
+GET {{baseUrl}}/api/v1/orders/{{orderId}}
+
+### GET /api/v1/orders/product/{productId}
+### Expected: 200, array (may be empty if no matching productId)
+GET {{baseUrl}}/api/v1/orders/product/A1
+
+### GET /api/v1/orders/range/{minTotal}/{maxTotal}
+### Expected: 200, orders with total in [40, 60]
+GET {{baseUrl}}/api/v1/orders/range/40/60
+
+### GET /api/v1/orders/search — no filters
+### Expected: 200, all orders
+GET {{baseUrl}}/api/v1/orders/search
+
+### GET /api/v1/orders/search — with filters
+GET {{baseUrl}}/api/v1/orders/search?productId=A1&minTotal=50&maxTotal=100&limit=5
+
+### GET /api/v1/orders/recent/{days} — filter by CreatedAt (days 1–30)
+### Expected: 200, only orders with CreatedAt >= UtcNow.AddDays(-days)
+GET {{baseUrl}}/api/v1/orders/recent/7
+
+### GET /api/v1/orders/stats
+### Expected: 200, JSON with totalOrders, totalRevenue, averageOrderTotal, mostOrderedProductId
+GET {{baseUrl}}/api/v1/orders/stats
+
+### GET /api/v1/orders/{id} — catch-all (register LAST in Program.cs)
+### Expected: 200 list by productId "PREC", or 404 if none (Results.NotFound — no EH JSON body)
+GET {{baseUrl}}/api/v1/orders/PREC
+
+### ============================================================================
+### Legacy routing paths (optional — *Legacy route names; Results.NotFound without EH JSON)
+### ============================================================================
+
+### GET /orders/{orderId} — legacy by Id
+GET {{baseUrl}}/orders/{{orderId}}
+
+### GET /orders/product/{productId}
+GET {{baseUrl}}/orders/product/A1
+
+### GET /orders/range/{minTotal}/{maxTotal}
+GET {{baseUrl}}/orders/range/40/60
+
+### ============================================================================
+### Routing constraints / not-found (Expected: HTTP 404 from routing — no middleware JSON required)
+### ============================================================================
+
+### GET — non-integer segment (constraint / catch-all → 404)
+GET {{baseUrl}}/api/v1/orders/abc
+
+### GET — empty productId (minlength constraint → 404)
+GET {{baseUrl}}/api/v1/orders/product/
+
+### GET — days below range (→ 404)
+GET {{baseUrl}}/api/v1/orders/recent/0
+
+### GET — days above range (→ 404)
+GET {{baseUrl}}/api/v1/orders/recent/31
+
+### GET — unknown order Id (→ 404; after EH on v1 int route: Problem Details)
+GET {{baseUrl}}/api/v1/orders/99999
+
+### ============================================================================
+### DI validation errors (500 until Error Handling assignment)
+### ============================================================================
+
+### POST /orders — empty productId → 500 before EH / 400 Invalid Order after EH
+POST {{baseUrl}}/orders?productId=&quantity=5&unitPrice=10

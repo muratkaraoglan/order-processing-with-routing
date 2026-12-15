@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="OrderProcessing.Tests/OrderProcessing.Tests.csproj" />
+  <Project Path="OrderProcessing/OrderProcessing.csproj" />
+</Solution>
