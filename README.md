@@ -1,9 +1,5 @@
 # Order Processing: ASP.NET Core Routing
 
-Intermediate level task for route parameters, constraints, route groups, and query filters.
-
-**Estimated time:** ~3 hours (after completed **Dependency Injection** assignment).
-
 Requires [.NET 10.0 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) or later.
 
 ## Prerequisites
@@ -163,6 +159,3 @@ dotnet test --verbosity normal
 
 Public suite: DI regression, route constraints, groups, search/recent filters, catch-all, `GetById`. Grading: `dotnet build` + **79/79** + analyzers. This assignment is **public-tests only** by design (no hidden suite in the etalon) — AutoCode grading uses the same **79** public tests.
 
-## Notice
-
-Training material for the ASP.NET Core course. Not intended for production use.
